@@ -38,6 +38,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 40; radius: 20
         color: on ? Theme.accent : Theme.container
+        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         Text {
             anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
             verticalAlignment: Text.AlignVCenter
@@ -55,6 +56,9 @@ ColumnLayout {
         color: Theme.text; opacity: 0.6; font.pixelSize: 13; Layout.margins: 6
     }
     ListView {
+        add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+        remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+        displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
         Layout.fillWidth: true
         implicitHeight: Math.min(232, contentHeight)
         visible: mx.apps.length > 0

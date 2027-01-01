@@ -49,7 +49,7 @@ Scope {
         onLoaded: { try { em.recent = JSON.parse(text()) } catch (e) {} }
     }
 
-    // qs -c liquidbar ipc call emoji toggle
+    // qs -c chesnok-shell ipc call emoji toggle
     IpcHandler {
         target: "emoji"
         function toggle(): void { em.open = !em.open }
@@ -83,6 +83,9 @@ Scope {
                 spacing: 10
 
                 GridView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     id: grid
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -96,6 +99,7 @@ Scope {
                         required property int index
                         width: grid.cellWidth - 4; height: 48; radius: 16
                         color: GridView.isCurrentItem ? Theme.hover : "transparent"
+                        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                         Text { anchors.centerIn: parent; text: cell.modelData.e; font.pixelSize: 28; font.family: "Noto Color Emoji" }
                         MouseArea {
                             anchors.fill: parent

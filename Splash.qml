@@ -3,7 +3,7 @@ import QtQuick
 // Material 3 container transform: (sx, sy) dagi manbadan kartaga aylanadi
 Item {
     id: s
-    default property alias content: holder.data
+    default property alias content: body.data
     readonly property alias area: holder
 
     property bool open: false
@@ -28,18 +28,21 @@ Item {
     readonly property bool alive: open || p > 0.01
     property real p: 0
 
+    property real w: tw
+    Behavior on w { enabled: s.open && s.p > 0.5; Anim {} }
     property real h: th
     Behavior on h { Anim {} }
-    Behavior on sx { enabled: s.p > 0.01; Anim {} }
-    Behavior on tx { enabled: s.p > 0.01; Anim {} }
+    Behavior on sx { enabled: s.open && s.p > 0.5; Anim {} }
+    Behavior on tx { enabled: s.open && s.p > 0.5; Anim {} }
 
     function run() {
         motion.stop()
         motion.to = open ? 1 : 0
-        motion.duration = open ? Motion.longMs : Motion.shortMs
-        motion.easing.bezierCurve = open ? Motion.decelerate : Motion.accelerate
+        motion.duration = open ? Motion.panelInMs : Motion.panelOutMs
+        motion.easing.bezierCurve = Motion.panel
         motion.start()
     }
+    function fadeThrough() { if (p > 0.5) through.restart() }
     function replay() { p = 0; run() }
     onOpenChanged: run()
     Component.onCompleted: if (open) run()
@@ -49,7 +52,7 @@ Item {
     function mix(a, b) { return a + (b - a) * p }
 
     // yakuniy joy: pastdagi oynalar yuqoriga, yuqoridagilar pastga o'sadi
-    readonly property real endW: tw * zoom
+    readonly property real endW: w * zoom
     readonly property real endH: h * zoom
     readonly property real endX: clamp(tx + tw / 2 - endW / 2, 6, Math.max(6, width - endW - 6))
     readonly property real endY: sy > height / 2 ? ty - th * (zoom - 1) : ty
@@ -78,7 +81,7 @@ Item {
         y: s.mix(s.sy, s.endY + s.endH / 2) - height / 2
         radius: Math.min(s.mix(s.sr, s.cardRadius), width / 2, height / 2)
         color: Qt.tint(s.srcColor, Qt.alpha(s.cardColor, s.clamp(s.p * 2.5, 0, 1)))
-        opacity: s.clamp(s.p * 6, 0, 1)
+        opacity: s.clamp(s.p * 3, 0, 1)
         clip: true
         Item {
             id: holder
@@ -86,10 +89,12 @@ Item {
             y: (card.height - height) / 2
             width: s.tw
             height: s.h
-            scale: s.zoom * (0.92 + 0.08 * s.p)
-            opacity: s.clamp((s.p - 0.6) / 0.35, 0, 1)
+            scale: s.zoom * (0.96 + 0.04 * s.p)
+            opacity: s.clamp((s.p - 0.45) / 0.5, 0, 1)
             enabled: s.open
             MouseArea { anchors.fill: parent }   // ichidagi bosish yopmaydi
+            Item { id: body; anchors.fill: parent }
+            OpacityAnimator { id: through; target: body; from: 0; to: 1; duration: Motion.mediumMs }
         }
     }
 }

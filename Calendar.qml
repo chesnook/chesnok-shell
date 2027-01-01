@@ -34,7 +34,7 @@ Column {
     function move(step) {
         const d = new Date(year, month + step, 1)
         year = d.getFullYear(); month = d.getMonth()
-        gridJelly.pop(0); landed()
+        slide.from = step > 0 ? 32 : -32; slide.restart(); fadeIn.restart(); landed()
     }
 
     component Txt: Text {
@@ -123,8 +123,9 @@ Column {
         id: gridWrap
         width: parent.width
         height: grid.implicitHeight
-        transform: Jelly { id: gridJelly; item: gridWrap }
-        opacity: 1 - gridJelly.k
+        transform: [ Jelly { id: gridJelly; item: gridWrap }, Translate { id: shift } ]
+        Anim { id: slide; target: shift; property: "x"; to: 0; easing.bezierCurve: Motion.decelerate }
+        OpacityAnimator { id: fadeIn; target: grid; from: 0; to: 1; duration: Motion.mediumMs }
 
         Grid {
             id: grid
@@ -148,6 +149,7 @@ Column {
                         anchors.centerIn: parent
                         text: day.d.getDate()
                         color: day.isToday ? Theme.onAccent : Theme.text
+                        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                         opacity: day.d.getMonth() === cal.month ? 1 : 0.3
                         Behavior on opacity { NumberAnimation { duration: 140 / Prefs.speed; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
                     }

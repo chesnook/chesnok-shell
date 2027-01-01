@@ -1,16 +1,24 @@
 # chesnok-shell
 
-LiquidBar — a Quickshell shell for Niri on Void Linux.
+chesnok-shell — a Quickshell shell for Niri on Void Linux.
 Material You inspired bar with dynamic island, media player, calendar,
 notifications, clipboard, screensaver, lock screen, wallpaper picker,
 system tray and quick settings. Themes follow your wallpaper (pywal).
 
-## Install
+## Quick install (Void Linux + niri)
 
-1. Copy the QML files to `~/.config/quickshell/liquidbar/`.
+```sh
+./install.sh
+```
+
+Installs packages and fonts, copies the shell and adds niri key bindings. If a key is taken, it adds Alt, Shift or Ctrl. / Paket va shriftlarni o'rnatadi, keybind qo'shadi; tugma band bo'lsa Alt, Shift yoki Ctrl qo'shiladi.
+
+## Manual install
+
+1. Copy the QML files to `~/.config/quickshell/chesnok-shell/`.
 2. Add to Niri config (`~/.config/niri/config.kdl`):
    ```
-   spawn-at-startup "qs" "-c" "liquidbar"
+   spawn-at-startup "qs" "-c" "chesnok-shell"
    ```
 3. Add key bindings (optional):
    - `Mod+Shift+E` — power menu
@@ -18,6 +26,8 @@ system tray and quick settings. Themes follow your wallpaper (pywal).
    - `Mod+Alt+V` — clipboard history
    - `Mod+P` — wallpaper picker
    - `Mod+period` — emoji, `Mod+comma` — settings
+   - `Mod+Shift+R` — screen recording
+   If a key is already bound, install.sh adds Alt, Shift or Ctrl.
 
 ```kdl
 spawn-at-startup "awww-daemon"
@@ -33,12 +43,13 @@ input {
 }
 
 binds {
-    Mod+Shift+E { spawn "qs" "-c" "liquidbar" "ipc" "call" "power" "toggle"; }
-    Mod+Shift+L { spawn "qs" "-c" "liquidbar" "ipc" "call" "lock" "lock"; }
-    Mod+Alt+V   { spawn "qs" "-c" "liquidbar" "ipc" "call" "clipboard" "toggle"; }
-    Mod+P       { spawn "qs" "-c" "liquidbar" "ipc" "call" "wallpaper" "toggle"; }
-    Mod+Period  { spawn "qs" "-c" "liquidbar" "ipc" "call" "emoji" "toggle"; }
-    Mod+Comma   { spawn "qs" "-c" "liquidbar" "ipc" "call" "settings" "toggle"; }
+    Mod+Shift+E { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "power" "toggle"; }
+    Mod+Shift+L { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "lock" "lock"; }
+    Mod+Alt+V   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "clipboard" "toggle"; }
+    Mod+P       { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "wallpaper" "toggle"; }
+    Mod+Period  { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "emoji" "toggle"; }
+    Mod+Comma   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "settings" "toggle"; }
+    Mod+Shift+R { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "record" "toggle"; }
 }
 ```
 
@@ -65,16 +76,19 @@ Material 3: `M3Slider`, `M3Switch`, `M3IconButton`, `StateLayer` (ripple), `Quic
 
 ## O'rnatish
 
-1. QML fayllarni `~/.config/quickshell/liquidbar/` ga nusxalang.
+1. QML fayllarni `~/.config/quickshell/chesnok-shell/` ga nusxalang.
 2. Niri sozlamasiga (`~/.config/niri/config.kdl`) qo'shing:
    ```
-   spawn-at-startup "qs" "-c" "liquidbar"
+   spawn-at-startup "qs" "-c" "chesnok-shell"
    ```
 3. Tugmalar bog'lanishlari (ixtiyoriy):
    - `Mod+Shift+E` — quvvat menyusi
    - `Mod+Shift+L` — ekran qulflash
    - `Mod+Alt+V` — clipboard tarixi
    - `Mod+P` — fon rasmi tanlash
+   - `Mod+Period` — emoji, `Mod+Comma` — sozlamalar
+   - `Mod+Shift+R` — ekran yozish
+   Tugma band bo'lsa, install.sh Alt, Shift yoki Ctrl qo'shadi.
 4. Qayta kiring (yoki reboot qiling) — DBus va PipeWire ishga tushadi.
 
 ## License

@@ -16,7 +16,26 @@ ShellRoot {
 
     // Bitta holat: "" = yopiq, "quick" = sozlamalar, "net" = tarmoqlar
     property string page: ""
-    function toggle(p) { page = page === p ? "" : p }
+    // yuqori paneldagi tugma: o'z panelini yopadi, aks holda ochadi
+    function toggle(p) {
+        const same = page === p || (p === "quick" && page === "bt")
+        // sozlamalar va fon rasmi batareya tugmasidan chiqadi: u ham ularni yopadi
+        const child = p === "quick" && (settings.open || wallpapers.open)
+        closeOverlays()
+        page = same || child ? "" : p   // bitta o'zlashtirish: panellar silliq almashadi
+    }
+    function closeAll() {
+        closeOverlays()
+        page = ""
+    }
+    function closeOverlays() {
+        launcher = false
+        themes = false
+        clip.open = false
+        emoji.open = false
+        wallpapers.open = false
+        settings.open = false
+    }
     // ochilganda ichki elementlar to'lqin bo'lib silkinadi
     signal splashPanel(Item area)
     signal splashMenu(Item area)
@@ -157,7 +176,7 @@ ShellRoot {
 
     onPageChanged: {
         if (page !== "") themes = false
-        if (page !== "") Qt.callLater(() => root.splashPanel(panelSplash.area))
+        if (page !== "") Qt.callLater(() => { root.splashPanel(panelSplash.area); panelSplash.enterPage() })
         askSsid = ""; netError = ""
         if (page === "cal") calPage.reset()
         if (page !== "") refresh()
@@ -477,7 +496,7 @@ ShellRoot {
 
     // panellar qaysi moduldan tomib chiqishi (jonli koordinata)
     readonly property real barH: Math.round(56 * Prefs.barZoom)
-    function dropX(d) { return (d.x + d.width / 2) * Prefs.barZoom }
+    function dropX(d) { return pills.restX(d) * Prefs.barZoom }
     readonly property real clockX: dropX(clock)
     readonly property real netX: dropX(netDrop)
     readonly property real sysX: dropX(sysDrop)
@@ -498,8 +517,11 @@ ShellRoot {
             anchors.fill: parent
             HoverHandler { id: hover; onHoveredChanged: if (!hovered) linger.restart() }
             Timer { id: linger; interval: 500 }
+            // panelning bo'sh joyi bosilsa hammasi yopiladi
+            MouseArea { anchors.fill: parent; onClicked: root.closeAll() }
 
-            LiquidBar {
+            PillBar {
+                id: pills
                 width: parent.width / Prefs.barZoom
                 height: 56
                 scale: Prefs.barZoom
@@ -512,6 +534,7 @@ ShellRoot {
 
                 Drop {
                     id: wsDrop
+                    onTapped: root.closeAll()
                     contentWidth: wsRow.implicitWidth + 14
                     onScrolled: (step) => root.act(["niri", "msg", "action", step > 0 ? "focus-workspace-up" : "focus-workspace-down"])
                     Row {
@@ -527,8 +550,9 @@ ShellRoot {
                                 radius: 15
                                 Behavior on width { Anim {} }
                                 color: modelData.is_focused ? Theme.accent : modelData.is_active ? Theme.hover : "transparent"
+                                Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                                 Label { anchors.centerIn: parent; text: parent.modelData.idx; font.pixelSize: 14; color: parent.modelData.is_focused ? Theme.onAccent : Theme.text }
-                                MouseArea { anchors.fill: parent; onClicked: root.act(["niri", "msg", "action", "focus-workspace", String(parent.modelData.idx)]) }
+                                MouseArea { anchors.fill: parent; onClicked: { root.closeAll(); root.act(["niri", "msg", "action", "focus-workspace", String(parent.modelData.idx)]) } }
                             }
                         }
                     }
@@ -537,7 +561,7 @@ ShellRoot {
                     id: sysDrop
                     contentWidth: sysDropText.implicitWidth + 30
                     onTapped: root.toggle("sys")
-                    onAltTapped: root.act(["foot", "-e", "top"])
+                    onAltTapped: { root.closeAll(); root.act(["foot", "-e", "top"]) }
                     Icon { id: sysDropText; anchors.centerIn: parent; font.pixelSize: 15; text: "\udb81\ude1a " + root.load + "   \udb80\udf5b " + root.mem }
                 }
                 Drop {
@@ -582,6 +606,7 @@ ShellRoot {
                 }
                 Drop {
                     id: trayDrop
+                    onTapped: root.closeAll()
                     contentWidth: trayRow.implicitWidth + 16
                     Row {
                         id: trayRow
@@ -600,6 +625,7 @@ ShellRoot {
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                     onClicked: (m) => {
                                         const t = trayItem.modelData
+                                        root.closeAll()
                                         if (m.button === Qt.MiddleButton) t.secondaryActivate()
                                         else if (m.button === Qt.LeftButton && !t.onlyMenu) t.activate()
                                         else if (t.hasMenu) {
@@ -621,11 +647,13 @@ ShellRoot {
                         Rectangle {
                             width: 30; height: 30; radius: 15
                             color: root.page === "notif" ? Theme.accent : "transparent"
+                            Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                             Icon {
                                 anchors.centerIn: parent
                                 font.pixelSize: 15
                                 text: notifs.dnd ? "\udb80\udc9b" : "\udb80\udc9a"
                                 color: root.page === "notif" ? Theme.onAccent : Theme.text
+                                Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                             }
                             Rectangle {
                                 x: 20; y: 3; width: 8; height: 8; radius: 4
@@ -650,7 +678,7 @@ ShellRoot {
         Item { id: hit; y: root.barH; width: parent.width; height: parent.height - y }
         WlrLayershell.namespace: "qs-panel"
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: root.page !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: root.page !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         MouseArea { anchors.fill: parent; onClicked: root.page = "" }
 
@@ -661,6 +689,7 @@ ShellRoot {
             cardColor: Theme.glass
             focus: true
             Keys.onEscapePressed: root.page = ""
+            onOpenChanged: if (open) forceActiveFocus()
 
             // manba: bar ostidan osilgan tomchi
             // kalendar va pleyer o'rtadan, qolganlari o'ngdan tushadi
@@ -671,7 +700,16 @@ ShellRoot {
             tw: shown === "cal" ? 340 : 440
             property string last: "quick"
             readonly property string shown: root.page || last
-            Connections { target: root; function onPageChanged() { if (root.page) panelSplash.last = root.page } }
+            // ochilayotganda oyna biroz kattalashguncha kutadi, almashganda darhol
+            function enterPage() {
+                const pages = { sys: sysPage.item, player: playerPage, notif: notifPage, cal: calPage, net: netPage, bt: btPage, quick: quickPage }
+                let page = pages[shown]
+                // yagona o'ramli sahifada ichidagi bloklar olinadi
+                while (page && page.children.length === 1) page = page.children[0]
+                stagger.run(page, p < 0.5 ? 180 : 0)
+            }
+            Stagger { id: stagger }
+            Connections { target: root; function onPageChanged() { if (root.page) { panelSplash.last = root.page; panelSplash.forceActiveFocus() } } }
             th: (shown === "sys" ? sysPage.implicitHeight : shown === "player" ? playerPage.implicitHeight : shown === "notif" ? notifPage.implicitHeight : shown === "cal" ? calPage.implicitHeight : shown === "net" ? netPage.implicitHeight : shown === "bt" ? btPage.implicitHeight : quickPage.implicitHeight) + 32
 
             // og'irroq sahifalar faqat ochiq paytda xotirada turadi
@@ -706,6 +744,9 @@ ShellRoot {
                 }
                 Label { visible: notifs.history.length === 0; text: Tr.t("Yangi bildirishnoma yo'q"); opacity: 0.6; Layout.margins: 6 }
                 ListView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     Layout.fillWidth: true
                     implicitHeight: Math.min(420, contentHeight)
                     visible: notifs.history.length > 0
@@ -762,6 +803,9 @@ ShellRoot {
                 Label { visible: btCmd.running; text: Tr.t("Bajarilmoqda...") }
                 Label { visible: root.actError !== ""; text: root.actError; color: Theme.error; Layout.fillWidth: true; wrapMode: Text.Wrap }
                 ListView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     Layout.fillWidth: true
                     implicitHeight: 320
                     clip: true
@@ -827,7 +871,11 @@ ShellRoot {
                         font.pixelSize: 15
                         echoMode: TextInput.Password
                         clip: true
-                        onVisibleChanged: { text = ""; if (visible) forceActiveFocus() }
+                        onVisibleChanged: {
+                            text = ""
+                            if (visible) forceActiveFocus()
+                            else if (root.page !== "") panelSplash.forceActiveFocus()   // Esc ishlayversin
+                        }
                         onAccepted: root.connectWithPassword(text)
                     }
                 }
@@ -851,6 +899,9 @@ ShellRoot {
                 Label { visible: root.actError !== ""; text: root.actError; color: Theme.error; Layout.fillWidth: true; wrapMode: Text.Wrap }
 
                 ListView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     Layout.fillWidth: true
                     implicitHeight: 220
                     visible: root.wifiOn
@@ -867,6 +918,7 @@ ShellRoot {
                         height: 48
                         radius: 16
                         color: modelData.used ? Theme.accent : Theme.container
+                        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                         readonly property color fg: modelData.used ? Theme.onAccent : Theme.text
                         RowLayout {
                             anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
@@ -986,6 +1038,9 @@ ShellRoot {
                 spacing: 12
 
                 ListView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     id: appList
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -1008,6 +1063,7 @@ ShellRoot {
                         height: 56
                         radius: 20
                         color: ListView.isCurrentItem ? Theme.hover : "transparent"
+                        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                         RowLayout {
                             anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                             spacing: 14
@@ -1135,6 +1191,7 @@ ShellRoot {
             srcIconColor: Theme.onAccent
             focus: true
             Keys.onEscapePressed: root.themes = false
+            onOpenChanged: if (open) forceActiveFocus()
 
             sx: width; sy: height; sr: 38
             tx: width - tw - 34; ty: height - th - 34; tw: 440
@@ -1169,6 +1226,7 @@ ShellRoot {
                             color: modelData.surface
                             border.width: on ? 3 : 1
                             border.color: on ? modelData.accent : Qt.alpha(modelData.text, 0.2)
+                            Behavior on border.color { ColorAnimation { duration: Motion.shortMs } }
                             Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
                             scale: sm.pressed ? 0.92 : 1
                             Behavior on scale { Anim {} }
@@ -1255,6 +1313,7 @@ ShellRoot {
             text: root.powerItems[face.index].icon
             font.pixelSize: 28
             color: face.selected || root.powerAsk === face.index ? Theme.onAccent : Theme.text
+            Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         }
     }
 
@@ -1302,8 +1361,8 @@ ShellRoot {
             opacity: root.power ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 / Prefs.speed; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
 
-            LiquidBar {
-                id: powerLiquid
+            PillBar {
+                id: powerBar
                 anchors.fill: parent
                 expanded: root.power
                 color: Theme.surface
@@ -1315,31 +1374,31 @@ ShellRoot {
 
                 Drop {
                     id: lockDrop
-                    contentWidth: powerLiquid.dropHeight
+                    contentWidth: powerBar.dropHeight
                     onTapped: root.powerTap(0)
                     PowerFace { anchors.centerIn: parent; index: 0 }
                 }
                 Drop {
                     id: sleepDrop
-                    contentWidth: powerLiquid.dropHeight
+                    contentWidth: powerBar.dropHeight
                     onTapped: root.powerTap(1)
                     PowerFace { anchors.centerIn: parent; index: 1 }
                 }
                 Drop {
                     id: offDrop
-                    contentWidth: powerLiquid.dropHeight
+                    contentWidth: powerBar.dropHeight
                     onTapped: root.powerTap(2)
                     PowerFace { anchors.centerIn: parent; index: 2 }
                 }
                 Drop {
                     id: rebootDrop
-                    contentWidth: powerLiquid.dropHeight
+                    contentWidth: powerBar.dropHeight
                     onTapped: root.powerTap(3)
                     PowerFace { anchors.centerIn: parent; index: 3 }
                 }
                 Drop {
                     id: exitDrop
-                    contentWidth: powerLiquid.dropHeight
+                    contentWidth: powerBar.dropHeight
                     onTapped: root.powerTap(4)
                     PowerFace { anchors.centerIn: parent; index: 4 }
                 }
@@ -1353,6 +1412,7 @@ ShellRoot {
             color: "#ffffff"
             font.pixelSize: 17
             opacity: root.power ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Motion.shortMs } }
         }
     }
 }

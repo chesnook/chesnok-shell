@@ -68,7 +68,7 @@ Scope {
     }
     Timer { interval: 1000; repeat: true; running: rec.active; onTriggered: rec.seconds++ }
 
-    // klaviaturaga: qs -c liquidbar ipc call record toggle
+    // klaviaturaga: qs -c chesnok-shell ipc call record toggle
     IpcHandler {
         target: "record"
         function toggle(): void { rec.active ? rec.stop() : rec.start(false) }

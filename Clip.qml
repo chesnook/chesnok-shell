@@ -87,6 +87,7 @@ Scope {
                     Rectangle {
                         implicitWidth: wipeText.implicitWidth + 28; implicitHeight: 34; radius: 17
                         color: cl.confirmWipe ? Theme.error : Theme.container
+                        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                         Text { id: wipeText; anchors.centerIn: parent; text: cl.confirmWipe ? Tr.t("Yana bosing") : Tr.t("Tozalash"); color: cl.confirmWipe ? Theme.onAccent : Theme.text; font.pixelSize: 13 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cl.wipe() }
                     }
@@ -102,6 +103,9 @@ Scope {
                         color: Theme.text; opacity: 0.6; font.pixelSize: 14
                     }
                     ListView {
+                        add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                        remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                        displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                         id: view
                         anchors.fill: parent
                         clip: true
@@ -115,6 +119,7 @@ Scope {
                             height: 50
                             radius: 20
                             color: ListView.isCurrentItem ? Theme.hover : Theme.container
+                            Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                             transform: Jelly { id: rowJelly; item: row }
                             Component.onCompleted: rowJelly.pop(Math.min(index, 10) * 30)
                             Connections {

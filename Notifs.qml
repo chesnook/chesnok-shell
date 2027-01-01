@@ -35,34 +35,43 @@ Scope {
     onQuietChanged: if (quiet) for (const n of popups.slice()) hide(n)
 
     PanelWindow {
-        visible: ns.popups.length > 0
+        visible: ns.popups.length > 0 || leaving.running
+        Timer { id: leaving; interval: Motion.longMs + 50 }
+        Connections { target: ns; function onPopupsChanged() { leaving.restart() } }
         anchors { top: true; right: true }
         implicitWidth: 392
-        implicitHeight: Math.max(1, list.implicitHeight + 16)
+        implicitHeight: 720   // bosish faqat mask ichida
         color: "transparent"
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-notifications"
         mask: Region { item: list }
 
-        Column {
+        ListView {
             id: list
+            interactive: false
+            height: contentHeight
+            model: ScriptModel { values: ns.popups }
             x: 6; y: 6
             width: 380
             spacing: 8
-            Repeater {
-                model: ScriptModel { values: ns.popups }
-                delegate: NotifCard {
+            add: Transition {
+                Anim { property: "x"; from: 48; to: 0; easing.bezierCurve: Motion.decelerate }
+                Anim { property: "opacity"; from: 0; to: 1 }
+            }
+            remove: Transition {
+                Anim { property: "x"; to: 400; duration: Motion.shortMs; easing.bezierCurve: Motion.accelerate }
+                Anim { property: "opacity"; to: 0; duration: Motion.shortMs }
+            }
+            displaced: Transition { Anim { property: "y" } Anim { property: "x"; to: 0 } Anim { property: "opacity"; to: 1 } }
+            delegate: NotifCard {
                     id: popup
                     required property var modelData
                     n: modelData
                     width: list.width
-                    transform: Jelly { id: jelly; item: popup }
-                    Component.onCompleted: jelly.pop(0)
                     HoverHandler { id: hover }
                     Timer { interval: 5000; running: !hover.hovered && !popup.critical; onTriggered: ns.hide(popup.modelData) }
                 }
-            }
         }
     }
 }

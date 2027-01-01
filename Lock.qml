@@ -159,6 +159,7 @@ Scope {
                     y: parent.height * 0.56 + 88
                     text: lk.message
                     color: lk.message === Tr.t("Tekshirilmoqda...") ? Theme.text : Theme.error
+                    Behavior on color { ColorAnimation { duration: Motion.shortMs } }
                     font.pixelSize: 15
                 }
 

@@ -18,7 +18,7 @@ Item {
         color: st.ink
         visible: opacity > 0
         opacity: area.pressed || area.containsMouse ? 0.08 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 / Prefs.speed; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
+        Behavior on opacity { NumberAnimation { duration: Motion.shortMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
     }
     // qirqish qatlami (shader) faqat ripple paytida mavjud: tinch turganda GPU bo'sh
     Loader {
@@ -36,7 +36,7 @@ Item {
                 x: ripple.cx - size / 2; y: ripple.cy - size / 2
                 width: size; height: size; radius: size / 2
                 color: st.ink
-                opacity: 0.14
+                opacity: 0.10
             }
             ParallelAnimation {
                 running: true

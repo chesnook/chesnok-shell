@@ -1,6 +1,6 @@
 import QtQuick
 
-// Bitta pill: sirt + M3 holat qatlami (hover, ripple). Joyini LiquidBar belgilaydi
+// Bitta pill: sirt + M3 holat qatlami (hover, ripple). Joyini PillBar belgilaydi
 Item {
     id: drop
     default property alias content: holder.data
@@ -18,7 +18,7 @@ Item {
     Behavior on p {
         SequentialAnimation {
             PauseAnimation { duration: drop.delay }
-            Anim { duration: Motion.longMs }
+            Anim { duration: Motion.spatialMs; easing.bezierCurve: Motion.expressive }
         }
     }
     Behavior on contentWidth { Anim {} }

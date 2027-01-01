@@ -11,10 +11,25 @@ Item {
     property real dropHeight: 42
     property real gap: 8
 
+    // pill'ning yoyiq holatdagi yakuniy markazi (animatsiyaga bog'liq emas):
+    // oynalar shu nuqtadan chiqadi, panel hali yig'iq bo'lsa ham
+    function restX(d) {
+        if (!center || d === center) return width / 2
+        for (const [chain, side] of [[leftDrops, -1], [rightDrops, 1]]) {
+            let cx = width / 2, half = center.contentWidth / 2
+            for (const x of chain) {
+                cx += side * (half + gap + x.contentWidth / 2)
+                half = x.contentWidth / 2
+                if (x === d) return cx
+            }
+        }
+        return width / 2
+    }
+
     function apply() {
         for (const chain of [leftDrops, rightDrops])
             chain.forEach((d, i) => {
-                d.delay = (expanded ? i : chain.length - 1 - i) * 35 / Prefs.speed
+                d.delay = (expanded ? i : chain.length - 1 - i) * 25 / Prefs.speed
                 d.shown = expanded
             })
     }

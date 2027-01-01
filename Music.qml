@@ -82,6 +82,7 @@ Item {
         height: width
         radius: width / 2
         color: main ? Theme.accent : area.containsMouse ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         opacity: can ? 1 : 0.35
         scale: area.pressed ? 0.85 : 1
         Behavior on scale { Anim { duration: Motion.shortMs } }
@@ -89,6 +90,7 @@ Item {
             anchors.centerIn: parent
             text: btn.icon
             color: btn.main ? Theme.onAccent : Theme.text
+            Behavior on color { ColorAnimation { duration: Motion.shortMs } }
             font.family: "Symbols Nerd Font"
             font.pixelSize: 13
         }

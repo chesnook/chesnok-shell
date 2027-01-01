@@ -13,8 +13,12 @@ Item {
     implicitHeight: 48
     readonly property real track: Math.min(40, height)
     readonly property real gap: 6
-    readonly property real handleW: area.pressed ? 2 : 4
-    readonly property real pos: (width - handleW) * Math.max(0, Math.min(1, value))
+    property real handleW: area.pressed ? 2 : 4
+    Behavior on handleW { Anim { duration: Motion.shortMs } }
+    readonly property real pos: (width - handleW) * Math.max(0, Math.min(1, shownValue))
+    // tashqaridan o'zgarsa silliq suriladi, barmoq ostida kechikmaydi
+    property real shownValue: value
+    Behavior on shownValue { enabled: !area.pressed; Anim { duration: Motion.shortMs } }
     // belgi to'ldirilgan qismga sig'masa, bo'sh qismga o'tadi
     readonly property bool iconInside: pos - gap >= 40
 
@@ -47,6 +51,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: sl.icon
         color: sl.iconInside ? Theme.onAccent : Theme.text
+        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         font.family: "Symbols Nerd Font"; font.pixelSize: 20
     }
     MouseArea {

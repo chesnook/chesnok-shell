@@ -31,7 +31,7 @@ Scope {
         onLoaded: ss.custom = text()
         onLoadFailed: ss.custom = ""
     }
-    // qs -c liquidbar ipc call screensaver toggle
+    // qs -c chesnok-shell ipc call screensaver toggle
     IpcHandler {
         target: "screensaver"
         function toggle(): void { ss.active ? ss.hide() : ss.show() }

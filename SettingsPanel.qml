@@ -28,6 +28,7 @@ Scope {
         implicitHeight: 40
         radius: area.pressed ? 12 : 20
         color: on ? Theme.accent : area.containsMouse ? Theme.hover : Theme.containerHigh
+        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         Behavior on radius { NumberAnimation { duration: 140 / Prefs.speed; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
         Text { id: t; anchors.centerIn: parent; text: btn.label; color: btn.on ? Theme.onAccent : Theme.text; font.pixelSize: 13 }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
@@ -173,6 +174,8 @@ Scope {
                     // ---- ko'rinish ----
                     ColumnLayout {
                         visible: sp.tab === 0
+                        onVisibleChanged: if (visible) fade0.restart()
+                        OpacityAnimator on opacity { id: fade0; from: 0; to: 1; duration: Motion.mediumMs }
                         spacing: 6
                         Slide { key: "opacity"; title: Tr.t("Shaffoflik (qancha quyuq)"); from: 0.4; to: 1 }
                         Slide { key: "zoom"; title: Tr.t("Oynalar kattaligi"); from: 0.8; to: 1.4; live: false }
@@ -186,6 +189,8 @@ Scope {
                     // ---- animatsiya ----
                     ColumnLayout {
                         visible: sp.tab === 1
+                        onVisibleChanged: if (visible) fade1.restart()
+                        OpacityAnimator on opacity { id: fade1; from: 0; to: 1; duration: Motion.mediumMs }
                         spacing: 6
                         Slide { key: "speed"; title: Tr.t("Animatsiya tezligi"); from: 0.5; to: 2; step: 0.1 }
                         Slide { key: "bounce"; title: Tr.t("Harakat ko'lami"); from: 0; to: 1.8; step: 0.1 }
@@ -195,6 +200,8 @@ Scope {
                     // ---- umumiy ----
                     ColumnLayout {
                         visible: sp.tab === 2
+                        onVisibleChanged: if (visible) fade2.restart()
+                        OpacityAnimator on opacity { id: fade2; from: 0; to: 1; duration: Motion.mediumMs }
                         spacing: 6
                         Head { text: Tr.t("Til") }
                         Choice { key: "lang"; values: ["uz", "ru", "en"]; labels: ["O'zbekcha", "Русский", "English"] }

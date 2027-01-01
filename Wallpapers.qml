@@ -48,6 +48,7 @@ Scope {
         width: t.implicitWidth + 36; height: 44
         radius: am.pressed ? 12 : 22
         color: filled ? Theme.accent : am.containsMouse ? Theme.hover : Theme.container
+        Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         scale: am.pressed ? 0.92 : 1
         Behavior on radius { NumberAnimation { duration: 140 / Prefs.speed; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
         Behavior on scale { Anim { duration: Motion.shortMs } }
@@ -101,6 +102,9 @@ Scope {
 
                 // M3 carousel: tanlangan rasm kengayadi
                 ListView {
+                    add: Transition { Anim { property: "opacity"; from: 0; to: 1 } }
+                    remove: Transition { Anim { property: "opacity"; to: 0; duration: Motion.shortMs } }
+                    displaced: Transition { Anim { properties: "x,y" } Anim { property: "opacity"; to: 1 } }
                     id: list
                     width: parent.width; height: 270
                     orientation: ListView.Horizontal

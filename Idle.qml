@@ -25,7 +25,7 @@ Scope {
         onIsIdleChanged: if (isIdle) { idle.saver.hide(); idle.locker.lock() }
     }
 
-    // qs -c liquidbar ipc call idle saver | lock
+    // qs -c chesnok-shell ipc call idle saver | lock
     IpcHandler {
         target: "idle"
         function saver(): void { idle.toggleSaver() }
