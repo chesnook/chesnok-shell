@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# chesnok-shell o'rnatuvchi: Void Linux + niri
+# chesnok-shell o'rnatuvchi: Void Linux + mangowm
 #   ./install.sh               hammasi (paket, shrift, fayl, keybind)
 #   ./install.sh --binds-only  faqat fayl va keybind
 set -euo pipefail
@@ -7,8 +7,8 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")" && pwd)
 CONF=${XDG_CONFIG_HOME:-$HOME/.config}
 DEST=$CONF/quickshell/chesnok-shell
-NIRI=$CONF/niri/config.kdl
-OURS=$CONF/niri/chesnok-shell.kdl
+MANGO=$CONF/mango/config.conf
+OURS=$CONF/mango/chesnok-shell.conf
 warn() { printf '!! %s\n' "$*" >&2; }
 
 packages() {
@@ -16,7 +16,7 @@ packages() {
     sudo xbps-install -S || warn "repo ro'yxati yangilanmadi"
     local p failed=()
     # bittalab: bitta paket topilmasa qolganlari o'rnatilaveradi
-    for p in niri quickshell qt6-svg \
+    for p in mangowc grim quickshell qt6-svg \
         nerd-fonts-symbols-ttf noto-fonts-emoji \
         NetworkManager bluez brightnessctl pipewire wireplumber \
         wl-clipboard cliphist libnotify slurp wf-recorder wlsunset \
@@ -63,101 +63,86 @@ config_files() {
         inc=${inc/#\~/$HOME}
         [[ $inc == /* ]] || inc=$(dirname "$f")/$inc
         config_files "$inc"
-    done < <(sed -nE 's/^[[:space:]]*include[[:space:]].*"([^"]+)".*/\1/p' "$f")
+    done < <(sed -nE 's/^[[:space:]]*source(_optional|-optional)?[[:space:]]*=[[:space:]]*([^#]*[^#[:space:]]).*/\2/p' "$f")
 }
 
-# Mod+Shift+E va Shift+Mod+e bir xil bo'lishi uchun
+# SUPER+SHIFT,E va shift+super,e bir xil bo'lishi uchun
 norm() {
-    local IFS='+' parts key mods
-    read -ra parts <<< "${1,,}"
-    key=${parts[-1]}
-    unset 'parts[-1]'
-    mods=$(for m in "${parts[@]}"; do
-        case $m in super|win) m=mod ;; control) m=ctrl ;; esac
+    local mods=${1%%,*} key=${1#*,} m
+    mods=$(for m in $(tr '+' ' ' <<< "${mods,,}"); do
+        case $m in control) m=ctrl ;; none) continue ;; esac
         echo "$m"
     done | sort -u | tr '\n' '+')
-    echo "$mods$key"
+    echo "$mods${key,,}"
 }
 
-# binds { } ichidagi tugmalar ro'yxati
+# bind=MODS,tugma,... qatorlaridagi band tugmalar
 used_keys() {
-    awk '
-        /^[[:space:]]*\/\// { next }
-        { line=$0; gsub(/"([^"\\]|\\.)*"/, "\"\"", line); sub(/\/\/.*/, "", line) }
-        !inb && line ~ /^[[:space:]]*binds([[:space:]]|\{|$)/ { inb=1; depth=0 }
-        inb {
-            if (depth==1 && match(line, /^[[:space:]]*[A-Za-z0-9_+]+/)) {
-                k=substr(line, RSTART, RLENGTH); gsub(/[[:space:]]/, "", k); print k
-            }
-            o=gsub(/\{/, "{", line); c=gsub(/\}/, "}", line); depth+=o-c
-            if (o+c && depth<=0) inb=0
-        }
-    ' "$@"
+    sed -nE 's/^[[:space:]]*bind[a-z]*[[:space:]]*=[[:space:]]*([^,]+),[[:space:]]*([^,[:space:]]+).*/\1,\2/p' "$@" | tr -d ' '
 }
 
 binds() {
-    if [[ ! -f $NIRI ]]; then
-        warn "$NIRI yo'q. niri ni bir marta ishga tushiring, keyin: ./install.sh --binds-only"
-        return
+    if [[ ! -f $MANGO ]]; then
+        # o'z config'i bo'lmasa standartini ko'chiramiz, aks holda standart tugmalar yo'qoladi
+        [[ -f /etc/mango/config.conf ]] || { warn "/etc/mango/config.conf yo'q. mangowc o'rnatilganini tekshiring"; return; }
+        mkdir -p "$(dirname "$MANGO")"
+        cp /etc/mango/config.conf "$MANGO"
     fi
     local files=() k
-    mapfile -t files < <(config_files "$NIRI")
+    mapfile -t files < <(config_files "$MANGO")
     declare -A used=()
     while IFS= read -r k; do used[$(norm "$k")]=1; done < <(used_keys "${files[@]}")
 
     local tmp=$OURS.new old=$OURS.old
     {
-        echo "// chesnok-shell install.sh yaratgan. Qayta ishga tushirilsa ustidan yoziladi."
-        grep -qsE '^[[:space:]]*spawn(-sh)?-at-startup.*chesnok-shell' "${files[@]}" ||
-            echo 'spawn-at-startup "qs" "-c" "chesnok-shell"'
-        grep -qs '^[[:space:]]*spawn.*awww-daemon' "${files[@]}" ||
-            echo 'spawn-at-startup "awww-daemon"'
-        grep -qs '^[[:space:]]*spawn.*cliphist store' "${files[@]}" ||
-            echo 'spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"'
-        echo "binds {"
+        echo "# chesnok-shell install.sh yaratgan. Qayta ishga tushirilsa ustidan yoziladi."
+        grep -qsE '^[[:space:]]*exec[^=]*=.*chesnok-shell' "${files[@]}" ||
+            echo 'exec_once=qs -c chesnok-shell'
+        grep -qsE '^[[:space:]]*exec[^=]*=.*awww-daemon' "${files[@]}" ||
+            echo 'exec_once=awww-daemon'
+        grep -qsE '^[[:space:]]*exec[^=]*=.*cliphist store' "${files[@]}" ||
+            echo 'exec_once=wl-paste --watch cliphist store'
     } > "$tmp"
 
-    local want target fn base extra cand found
+    local want target fn mods key extra cand found
     while read -r want target fn; do
         # foydalanuvchi bu amalni o'zi bog'lagan bo'lsa tegmaymiz
-        if grep -qsE "^[^/]*chesnok-shell.*\"$target\"[[:space:]]+\"$fn\"" "${files[@]}"; then
+        if grep -qsE "^[[:space:]]*bind.*chesnok-shell ipc call $target $fn" "${files[@]}"; then
             echo "  $target: allaqachon bog'langan"
             continue
         fi
         found=
-        for extra in "" Alt Shift Ctrl Alt+Shift Ctrl+Alt Ctrl+Shift; do
-            base=${want%+*}
-            cand=$base${extra:++$extra}+${want##*+}
-            # Mod+Shift+E ga yana Shift qo'shilmasin
-            [[ -n $extra && $(tr '+' '\n' <<< "$cand" | sort | uniq -d) ]] && continue
+        mods=${want%,*} key=${want#*,}
+        for extra in "" ALT SHIFT CTRL ALT+SHIFT CTRL+ALT CTRL+SHIFT; do
+            cand=$mods${extra:++$extra},$key
+            # SHIFT ikki marta qo'shilmasin
+            [[ $(tr '+' '\n' <<< "${cand%,*}" | sort | uniq -d) ]] && continue
             if [[ -z ${used[$(norm "$cand")]:-} ]]; then found=$cand; break; fi
         done
         if [[ -z $found ]]; then warn "$target: bo'sh tugma topilmadi"; continue; fi
         used[$(norm "$found")]=1
-        printf '    %s { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "%s" "%s"; }\n' "$found" "$target" "$fn" >> "$tmp"
+        printf 'bind=%s,spawn,qs -c chesnok-shell ipc call %s %s\n' "$found" "$target" "$fn" >> "$tmp"
         echo "  $target: $found"
     done <<'LIST'
-Mod+Shift+E power toggle
-Mod+Shift+L lock lock
-Mod+Alt+V clipboard toggle
-Mod+P wallpaper toggle
-Mod+Period emoji toggle
-Mod+Comma settings toggle
-Mod+Shift+R record toggle
+SUPER+SHIFT,e power toggle
+SUPER+SHIFT,l lock lock
+SUPER+ALT,v clipboard toggle
+SUPER,p wallpaper toggle
+SUPER,period emoji toggle
+SUPER,comma settings toggle
+SUPER+SHIFT,r record toggle
 LIST
-    echo "}" >> "$tmp"
 
-    cp "$NIRI" "$NIRI.bak-$(date +%s)"
-    local had_ours=
+    cp "$MANGO" "$MANGO.bak-$(date +%s)"
+    local had_ours= main_before
     [[ -f $OURS ]] && { cp "$OURS" "$old"; had_ours=1; }
-    local main_before
-    main_before=$(mktemp); cp "$NIRI" "$main_before"
+    main_before=$(mktemp); cp "$MANGO" "$main_before"
     mv "$tmp" "$OURS"
-    grep -q '^include "chesnok-shell.kdl"' "$NIRI" || printf '\ninclude "chesnok-shell.kdl"\n' >> "$NIRI"
+    grep -qE '^source=.*chesnok-shell\.conf' "$MANGO" || printf '\nsource=%s\n' "$OURS" >> "$MANGO"
 
-    if command -v niri >/dev/null && ! niri validate -c "$NIRI"; then
-        warn "niri config xato berdi, o'zgarishlar qaytarildi"
-        cat "$main_before" > "$NIRI"
+    if command -v mango >/dev/null && ! mango -p -c "$MANGO"; then
+        warn "mango config xato berdi, o'zgarishlar qaytarildi"
+        cat "$main_before" > "$MANGO"
         if [[ $had_ours ]]; then mv "$old" "$OURS"; else rm -f "$OURS"; fi
     fi
     rm -f "$old" "$main_before"

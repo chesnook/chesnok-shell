@@ -23,7 +23,7 @@ if grep -q '"full_name"' <<< "$info"; then
         api PATCH "/repos/$USER_NAME/$REPO" '{"private":false}' >/dev/null
     fi
 elif grep -q '"Not Found"' <<< "$info"; then
-    api POST /user/repos "{\"name\":\"$REPO\",\"private\":false,\"description\":\"Quickshell shell for niri on Void Linux\"}" |
+    api POST /user/repos "{\"name\":\"$REPO\",\"private\":false,\"description\":\"Quickshell shell for mangowm on Void Linux\"}" |
         grep -q '"full_name"' || { echo "Repo yaratilmadi (token huquqini tekshiring)"; exit 1; }
 else
     echo "GitHub javobi tushunarsiz:"; echo "$info"; exit 1
@@ -50,6 +50,6 @@ git config user.name  >/dev/null || git config user.name "$USER_NAME"
 git config user.email >/dev/null || git config user.email "$USER_NAME@users.noreply.github.com"
 git add -A
 git diff --cached --quiet && { echo "O'zgarish yo'q"; exit 0; }
-git commit -qm "chesnok-shell: Quickshell shell for niri on Void Linux"
+git commit -qm "chesnok-shell: Quickshell shell for mangowm on Void Linux"
 git -c credential.helper= push -q origin HEAD
 echo "Tayyor: https://github.com/$USER_NAME/$REPO"
