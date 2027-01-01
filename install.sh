@@ -41,8 +41,8 @@ packages() {
 
 copy_files() {
     mkdir -p "$(dirname "$DEST")" "$HOME/Pictures/wallpapers"
-    if [[ -d $SRC/wallpapers ]]; then
-        cp -n "$SRC"/wallpapers/* "$HOME/Pictures/wallpapers"/ 2>/dev/null || true
+    if [[ -d $SRC/assets/wallpapers ]]; then
+        cp -n "$SRC"/assets/wallpapers/* "$HOME/Pictures/wallpapers"/ 2>/dev/null || true
     fi
     [[ $SRC -ef $DEST ]] && return
     if [[ -e $DEST ]]; then
@@ -51,7 +51,7 @@ copy_files() {
         echo "Eski nusxa: $bak"
     fi
     mkdir -p "$DEST"
-    cp "$SRC"/*.qml "$SRC"/*.js "$SRC"/emoji.json "$SRC"/LICENSE "$DEST"/
+    cp "$SRC"/shell/*.qml "$SRC"/shell/*.js "$SRC"/shell/emoji.json "$SRC"/LICENSE "$DEST"/
 }
 
 # asosiy config va unga include qilingan fayllar (o'zimiznikidan tashqari)

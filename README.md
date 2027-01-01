@@ -20,9 +20,8 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
 ## Manual install
 
-1. Copy the QML files, `*.js`, and `emoji.json` to
-   `~/.config/quickshell/chesnok-shell/`.
-   Copy `wallpapers/*` to `~/Pictures/wallpapers/`.
+1. Copy the contents of `shell/` to `~/.config/quickshell/chesnok-shell/`.
+   Copy `assets/wallpapers/*` to `~/Pictures/wallpapers/`.
 2. Add to the Niri config (`~/.config/niri/config.kdl`):
 
    ```kdl
@@ -61,9 +60,16 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
 ## Wallpapers
 
-All wallpapers are in `wallpapers/`. `install.sh` copies them to
+All wallpapers are in `assets/wallpapers/`. `install.sh` copies them to
 `~/Pictures/wallpapers/`. The wallpaper picker (`Mod+P`) lists that folder.
 When you pick an image, the shell applies it and updates pywal colors.
+
+## Project structure
+
+- `shell/` — Quickshell configuration (QML files, JS files, `emoji.json`)
+- `assets/wallpapers/` — bundled wallpapers
+- `scripts/publish.sh` — helper to publish the repository
+- `install.sh` — installer for Void Linux + niri
 
 ## Mouse wheel
 
@@ -85,4 +91,3 @@ Animation tokens: `Motion.qml`, `Anim.qml`.
 ## License
 
 MIT
-```

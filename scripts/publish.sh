@@ -2,7 +2,7 @@
 # Shu papkani GitHub'ga ochiq (public) repo qilib chiqaradi.
 # Token so'raladi, hech qaysi faylga yozilmaydi.
 set -euo pipefail
-SRC=$(cd "$(dirname "$0")" && pwd)
+SRC=$(cd "$(dirname "$0")/.." && pwd)
 for c in git curl; do command -v $c >/dev/null || { echo "$c kerak: sudo xbps-install $c"; exit 1; }; done
 
 read -rsp "GitHub token (yangi): " TOKEN; echo
