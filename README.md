@@ -9,6 +9,8 @@ settings. Themes follow your wallpaper (pywal).
 ## Install (Void Linux + niri)
 
 ```sh
+git clone https://github.com/chesnook/chesnok-shell.git
+cd chesnok-shell
 ./install.sh
 ```
 
