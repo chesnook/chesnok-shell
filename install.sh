@@ -41,6 +41,9 @@ packages() {
 
 copy_files() {
     mkdir -p "$(dirname "$DEST")" "$HOME/Pictures/wallpapers"
+    if [[ -d $SRC/wallpapers ]]; then
+        cp -n "$SRC"/wallpapers/* "$HOME/Pictures/wallpapers"/ 2>/dev/null || true
+    fi
     [[ $SRC -ef $DEST ]] && return
     if [[ -e $DEST ]]; then
         local bak="$CONF/chesnok-shell.bak-$(date +%s)"
@@ -49,6 +52,8 @@ copy_files() {
     fi
     mkdir -p "$DEST"
     cp "$SRC"/*.qml "$SRC"/*.js "$SRC"/emoji.json "$SRC"/LICENSE "$DEST"/
+    cp "$SRC"/wallpaper.sh "$DEST"/
+    chmod +x "$DEST/wallpaper.sh"
 }
 
 # asosiy config va unga include qilingan fayllar (o'zimiznikidan tashqari)
@@ -109,6 +114,8 @@ binds() {
             echo 'spawn-at-startup "qs" "-c" "chesnok-shell"'
         grep -qs '^[[:space:]]*spawn.*awww-daemon' "${files[@]}" ||
             echo 'spawn-at-startup "awww-daemon"'
+        grep -qs '^[[:space:]]*spawn.*wallpaper.sh' "${files[@]}" ||
+            echo "spawn-at-startup \"sh\" \"-c\" \"$DEST/wallpaper.sh --restore\""
         grep -qs '^[[:space:]]*spawn.*cliphist store' "${files[@]}" ||
             echo 'spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"'
         echo "binds {"
