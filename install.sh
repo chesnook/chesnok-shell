@@ -52,8 +52,6 @@ copy_files() {
     fi
     mkdir -p "$DEST"
     cp "$SRC"/*.qml "$SRC"/*.js "$SRC"/emoji.json "$SRC"/LICENSE "$DEST"/
-    cp "$SRC"/wallpaper.sh "$DEST"/
-    chmod +x "$DEST/wallpaper.sh"
 }
 
 # asosiy config va unga include qilingan fayllar (o'zimiznikidan tashqari)
@@ -114,8 +112,6 @@ binds() {
             echo 'spawn-at-startup "qs" "-c" "chesnok-shell"'
         grep -qs '^[[:space:]]*spawn.*awww-daemon' "${files[@]}" ||
             echo 'spawn-at-startup "awww-daemon"'
-        grep -qs '^[[:space:]]*spawn.*wallpaper.sh' "${files[@]}" ||
-            echo "spawn-at-startup \"sh\" \"-c\" \"$DEST/wallpaper.sh --restore\""
         grep -qs '^[[:space:]]*spawn.*cliphist store' "${files[@]}" ||
             echo 'spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"'
         echo "binds {"

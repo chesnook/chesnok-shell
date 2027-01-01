@@ -20,7 +20,7 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
 ## Manual install
 
-1. Copy the QML files, `*.js`, `emoji.json`, and `wallpaper.sh` to
+1. Copy the QML files, `*.js`, and `emoji.json` to
    `~/.config/quickshell/chesnok-shell/`.
    Copy `wallpapers/*` to `~/Pictures/wallpapers/`.
 2. Add to the Niri config (`~/.config/niri/config.kdl`):
@@ -41,7 +41,6 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
    ```kdl
    spawn-at-startup "awww-daemon"
-   spawn-at-startup "sh" "-c" "$HOME/.config/quickshell/chesnok-shell/wallpaper.sh --restore"
    spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"
 
    binds {
@@ -64,17 +63,7 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
 All wallpapers are in `wallpapers/`. `install.sh` copies them to
 `~/Pictures/wallpapers/`. The wallpaper picker (`Mod+P`) lists that folder.
-
-Use the helper script to set a wallpaper and update pywal colors:
-
-```sh
-~/.config/quickshell/chesnok-shell/wallpaper.sh            # random
-~/.config/quickshell/chesnok-shell/wallpaper.sh --random   # random
-~/.config/quickshell/chesnok-shell/wallpaper.sh --restore  # last used
-~/.config/quickshell/chesnok-shell/wallpaper.sh /path/img  # one image
-```
-
-The script starts `awww-daemon` if needed.
+When you pick an image, the shell applies it and updates pywal colors.
 
 ## Mouse wheel
 
