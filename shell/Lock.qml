@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -12,9 +13,28 @@ Scope {
     property bool suspendAfter: false
     property date now: new Date()
     signal failed()
+    property var walls: ({})          // monitor nomi -> fon rasmi
+
+    // awww dan har monitorning joriy rasmini olamiz
+    Process {
+        id: query
+        running: true
+        command: ["awww", "query"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = {}
+                for (const line of text.split("\n")) {
+                    const m = line.match(/([^\s:]+): \d+x\d+.*image: (.+)$/)
+                    if (m) map[m[1]] = "file://" + m[2].split("/").map(encodeURIComponent).join("/")
+                }
+                lk.walls = map
+            }
+        }
+    }
 
     function lock() {
         if (locker.locked) return
+        query.running = true
         message = ""; pending = ""
         locker.locked = true
     }
@@ -66,11 +86,38 @@ Scope {
         onSecureChanged: if (secure && lk.suspendAfter) lk.suspend()
 
         WlSessionLockSurface {
+            id: surface
             color: Theme.surface
 
             Item {
                 id: screenRoot
                 anchors.fill: parent
+
+                // faqat fon rasmi (blur), oynalar ko'rinmaydi
+                Image {
+                    anchors.fill: parent
+                    source: surface.screen ? (lk.walls[surface.screen.name] || "") : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blur: 1.0
+                        blurMax: 48
+                        autoPaddingEnabled: false
+                    }
+                }
+                // matn o'qilishi uchun xiralashtirish
+                Rectangle { anchors.fill: parent; color: Theme.surface; opacity: 0.4 }
+
+                // soat tepasidagi qulf
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.18 - height - 8
+                    text: "\uf023"
+                    color: Theme.accent
+                    font.pixelSize: 40
+                }
 
                 Column {
                     anchors.horizontalCenter: parent.horizontalCenter
