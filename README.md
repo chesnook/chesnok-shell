@@ -6,6 +6,8 @@ Material 3 bar with dynamic island, media player, calendar, notifications,
 clipboard, screensaver, lock screen, wallpaper picker, key bindings list,
 system tray and quick settings. Themes follow your wallpaper (pywal).
 
+![chesnok-shell demo](screenshots/demo.gif)
+
 ## Screenshots
 
 <div align="center">
@@ -141,4 +143,4 @@ Animation tokens: `Motion.qml`, `Anim.qml`.
 
 ## License
 
-MIT
+[Unlicense](LICENSE) — public domain. You can use, change, and share this code for any purpose without conditions.
