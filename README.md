@@ -6,7 +6,9 @@ Material 3 bar with dynamic island, media player, calendar, notifications,
 clipboard, screensaver, lock screen, wallpaper picker, key bindings list,
 system tray and quick settings. Themes follow your wallpaper (pywal).
 
-![chesnok-shell demo](screenshots/demo.gif)
+<p align="center">
+  <img src="screenshots/2027.gif" alt="chesnok-shell 2027" width="720">
+</p>
 
 ## Screenshots
 
