@@ -50,15 +50,28 @@ Scope {
             command = ["sh", "-c", `
                 mkdir -p "$(dirname "$1")"
                 file=$1; geometry=$2; audio=$3
-                set -- -f "$file" -x yuv420p -F "pad=ceil(iw/2)*2:ceil(ih/2)*2"
+                # GPU enkoder bo'lsa o'shani ishlatamiz, CPU bo'sh qoladi
+                ok() { ffmpeg -hide_banner -loglevel quiet "$@" -frames:v 1 -f null - </dev/null; }
+                src="-f lavfi -i color=s=640x480"
+                dev=/dev/dri/renderD128
+                if ok -vaapi_device $dev $src -vf format=nv12,hwupload -c:v h264_vaapi; then
+                    set -- -c h264_vaapi -d $dev -F scale_vaapi=format=nv12
+                elif ok $src -c:v h264_nvenc; then
+                    set -- -c h264_nvenc -x yuv420p
+                else
+                    set -- -c libx264 -x yuv420p -p preset=ultrafast -p crf=26
+                fi
+                set -- "$@" -f "$file" -r 30
                 [ -n "$audio" ] && set -- "$@" "--audio=$audio"
                 if [ -n "$geometry" ]; then
-                    set -- "$@" -g "$geometry"
+                    # enkoderlar toq o'lchamni qabul qilmaydi
+                    size=\${geometry#* }; w=\${size%x*}; h=\${size#*x}
+                    set -- "$@" -g "\${geometry% *} $((w / 2 * 2))x$((h / 2 * 2))"
                 else
                     out=$(niri msg --json focused-output | sed -n 's/^{"name":"\\([^"]*\\)".*/\\1/p')
                     [ -n "$out" ] && set -- "$@" -o "$out"
                 fi
-                exec wf-recorder "$@"`, "sh", rec.file, geometry, args[1]]
+                exec nice -n 5 wf-recorder "$@"`, "sh", rec.file, geometry, args[1]]
             running = true
         }
         onExited: (code) => {

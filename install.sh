@@ -19,8 +19,8 @@ packages() {
     for p in niri quickshell qt6-svg \
         nerd-fonts-symbols-ttf noto-fonts-emoji \
         NetworkManager bluez brightnessctl pipewire wireplumber \
-        wl-clipboard cliphist libnotify slurp wf-recorder wlsunset \
-        power-profiles-daemon awww pywal foot; do
+        wl-clipboard cliphist libnotify grim slurp satty hyprpicker \
+        wf-recorder wlsunset power-profiles-daemon awww pywal foot; do
         xbps-query "$p" >/dev/null 2>&1 && continue
         sudo xbps-install -y "$p" || failed+=("$p")
     done
@@ -51,7 +51,8 @@ copy_files() {
         echo "Eski nusxa: $bak"
     fi
     mkdir -p "$DEST"
-    cp "$SRC"/shell/*.qml "$SRC"/shell/*.js "$SRC"/shell/emoji.json "$SRC"/LICENSE "$DEST"/
+    cp "$SRC"/shell/*.qml "$SRC"/shell/*.js "$SRC"/shell/emoji.json "$SRC"/shell/shot.sh "$SRC"/LICENSE "$DEST"/
+    chmod +x "$DEST"/shot.sh
 }
 
 # asosiy config va unga include qilingan fayllar (o'zimiznikidan tashqari)
@@ -103,13 +104,13 @@ binds() {
     local files=() k f line tmpf b
     mapfile -t files < <(config_files "$NIRI")
     local backups=()
-    # eski liquidbar/swaylock spawn/bindlari, power-off-monitors, eski Mod+P, Mod+Space, Mod+Shift+P va Mod+Alt+L ni izohga olamiz
+    # eski liquidbar/swaylock spawn/bindlari, power-off-monitors, eski Mod+P, Mod+Space, Mod+Shift+P, Mod+Shift+S va Mod+Alt+L ni izohga olamiz
     for f in "${files[@]}"; do
         tmpf=$(mktemp)
         while IFS= read -r line || [[ -n $line ]]; do
             if [[ ! $line =~ ^[[:space:]]*// ]] \
                 && { grep -qE 'liquidbar|swaylock|power-off-monitors' <<< "$line" \
-                    || grep -qE '^[[:space:]]*(Mod|Super)\+(P|Space|Shift\+P|Alt\+L)([[:space:]]|\{)' <<< "$line"; }; then
+                    || grep -qE '^[[:space:]]*(Mod|Super)\+(P|Space|Shift\+P|Shift\+S|Alt\+L)([[:space:]]|\{)' <<< "$line"; }; then
                 line="// [chesnok-shell] $line"
             fi
             printf '%s\n' "$line"
@@ -166,6 +167,7 @@ Mod+P wallpaper toggle
 Mod+Period emoji toggle
 Mod+Comma settings toggle
 Mod+Shift+R record toggle
+Mod+Shift+S shot region
 Mod+F1 keys toggle
 LIST
     echo "}" >> "$tmp"

@@ -10,6 +10,10 @@ system tray and quick settings. Themes follow your wallpaper (pywal).
   <img src="screenshots/chesnok.gif" alt="chesnok-shell" width="720">
 </p>
 
+<p align="center">
+  Telegram: <a href="https://t.me/q0blv">@q0blv</a>
+</p>
+
 ## Screenshots
 
 <div align="center">
@@ -44,11 +48,14 @@ cd chesnok-shell
 This installs packages and fonts, copies the shell, copies all bundled
 wallpapers to `~/Pictures/wallpapers/`, and adds key bindings.
 If a key is already used, it adds Alt, Shift, or Ctrl. It also comments old
-`liquidbar`/`swaylock` spawn/bind lines, old `Mod+P` binds, old `Mod+Space`
-binds, old `Mod+Alt+L` lock binds and the `power-off-monitors` (`Mod+Shift+P`)
-bind, so `Mod+P` opens the wallpaper picker, `Mod+Space` opens the app
-launcher, `Mod+Shift+P` opens the theme picker, `Mod+Alt+L` locks the screen
-and the screen does not turn off.
+`liquidbar`/`swaylock` spawn/bind lines, old `Mod+P`, `Mod+Space`,
+`Mod+Shift+P`, `Mod+Shift+S`, and `Mod+Alt+L` binds, and the
+`power-off-monitors` bind. Then `Mod+P` opens the wallpaper picker,
+`Mod+Space` opens the app launcher, `Mod+Shift+P` opens the theme picker,
+`Mod+Alt+L` locks the screen, `Mod+Shift+S` runs the screenshot tool, and the
+screen does not turn off. `Mod+Shift+S` freezes the screen, lets you select an
+area with `slurp`, copies the image to the clipboard, saves it to
+`~/Pictures/Screenshots/`, and offers to open it in `satty`.
 
 ## Manual install
 
@@ -71,6 +78,7 @@ and the screen does not turn off.
    - `Mod+Period` — emoji
    - `Mod+Comma` — settings
    - `Mod+Shift+R` — screen recording
+   - `Mod+Shift+S` — screenshot (area, or full monitor with `-o`)
    - `Mod+F1` — key bindings list
 
    ```kdl
@@ -87,6 +95,7 @@ and the screen does not turn off.
        Mod+Period  { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "emoji" "toggle"; }
        Mod+Comma   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "settings" "toggle"; }
        Mod+Shift+R { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "record" "toggle"; }
+       Mod+Shift+S { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "shot" "region"; }
        Mod+F1      { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "keys" "toggle"; }
    }
    ```
@@ -95,6 +104,8 @@ and the screen does not turn off.
    `Mod+Shift+P { power-off-monitors; }` if you do not want it.
 
 4. Emoji need an emoji font (`noto-fonts-emoji`).
+   Screenshots need `grim`, `slurp`, `wl-clipboard`, `libnotify`, and optional
+   `satty` and `hyprpicker` (installed by `install.sh`).
 5. Log in again (or reboot) so DBus and PipeWire start.
 
 ## What is new
@@ -111,6 +122,15 @@ and the screen does not turn off.
 - Theme picker: `Mod+Shift+P` (`qs -c chesnok-shell ipc call theme toggle`).
   `install.sh` comments old `Mod+Space` and `Mod+Shift+P` binds (including
   `power-off-monitors`).
+- Lock screen: `Mod+Alt+L` (`qs -c chesnok-shell ipc call lock lock`) shows a
+  blurred wallpaper and lock icon.
+- Screenshot: `Mod+Shift+S` (`qs -c chesnok-shell ipc call shot region`).
+  `shot.sh` freezes the screen with `hyprpicker`, selects an area with `slurp`,
+  saves to `~/Pictures/Screenshots/`, copies to the clipboard, and offers
+  editing with `satty`. `Recorder.qml` uses a GPU encoder when available.
+- `install.sh`: copies `shot.sh`, installs `grim`, `satty`, `hyprpicker`, and
+  adds the `Mod+Shift+S` binding.
+- License changed to Unlicense (public domain).
 
 ## Wallpapers
 
@@ -120,7 +140,7 @@ When you pick an image, the shell applies it and updates pywal colors.
 
 ## Project structure
 
-- `shell/` — Quickshell configuration (QML files, JS files, `emoji.json`)
+- `shell/` — Quickshell configuration (QML files, JS files, `emoji.json`, `shot.sh`)
 - `assets/wallpapers/` — bundled wallpapers
 - `scripts/publish.sh` — helper to publish the repository
 - `install.sh` — installer for Void Linux + niri
@@ -142,6 +162,11 @@ When you pick an image, the shell applies it and updates pywal colors.
 
 Material 3: `M3Slider`, `M3Switch`, `M3IconButton`, `StateLayer`.
 Animation tokens: `Motion.qml`, `Anim.qml`.
+
+## Author
+
+- GitHub: [@chesnook](https://github.com/chesnook)
+- Telegram: [@q0blv](https://t.me/q0blv)
 
 ## License
 

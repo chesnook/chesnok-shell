@@ -157,6 +157,10 @@ ShellRoot {
     }
 
     Lock { id: lockScreen }
+    IpcHandler {
+        target: "shot"
+        function region(): void { Quickshell.execDetached(["sh", Quickshell.shellPath("shot.sh"), "region"]) }
+    }
     Clip { id: clip }
     Wallpapers { id: wallpapers; originX: root.quickX; barH: root.barH }
     Recorder { id: recorder }
@@ -178,7 +182,7 @@ ShellRoot {
         shotDelay.restart()
     }
     // panel rasmga tushib qolmasin
-    Timer { id: shotDelay; property string action; interval: 600; onTriggered: Quickshell.execDetached(["niri", "msg", "action", action]) }
+    Timer { id: shotDelay; property string action; interval: 600; onTriggered: Quickshell.execDetached(["sh", Quickshell.shellPath("shot.sh"), action === "screenshot" ? "region" : "screen"]) }
     Notifs { id: notifs; quiet: root.page === "notif" }
 
     property bool themes: false

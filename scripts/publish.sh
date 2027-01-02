@@ -42,7 +42,7 @@ if [[ -n $(git ls-files) ]]; then
     [[ $a == ha ]] || exit 1
     git rm -rqf .
 fi
-tar -C "$SRC" --exclude=.git --exclude="*.zip" -cf - . | tar -xmf -
+tar -C "$SRC" --exclude=.git --exclude="*.zip" --exclude="*.bak-*" -cf - . | tar -xmf -
 if grep -rIqE 'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' --exclude-dir=.git .; then
     echo "Fayllar ichida token bor, chiqarilmadi"; exit 1
 fi

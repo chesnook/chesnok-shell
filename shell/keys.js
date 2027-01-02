@@ -41,7 +41,7 @@ function parse(src) {
 const ours = {
     "power toggle": "Quvvat menyusi", "lock lock": "Qulflash", "clipboard toggle": "Clipboard tarixi",
     "wallpaper toggle": "Fon rasmi", "emoji toggle": "Emoji", "settings toggle": "Sozlamalar",
-    "record toggle": "Ekran yozish", "keys toggle": "Tugmalar ro'yxati"
+    "record toggle": "Ekran yozish", "shot region": "Skrinshot", "keys toggle": "Tugmalar ro'yxati"
 }
 
 // [{ key, title, cmd }]; bir tugma qayta yozilsa oxirgisi qoladi
