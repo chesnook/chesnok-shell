@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "chesnok.bar",
+  "name": "Chesnok Bar",
+  "version": "1.0.0",
+  "author": "chesnok",
+  "description": "Island-style Omarchy bar",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}
