@@ -3,8 +3,8 @@
 A Quickshell shell for Niri on Void Linux.
 
 Material 3 bar with dynamic island, media player, calendar, notifications,
-clipboard, screensaver, lock screen, wallpaper picker, system tray and quick
-settings. Themes follow your wallpaper (pywal).
+clipboard, screensaver, lock screen, wallpaper picker, key bindings list,
+system tray and quick settings. Themes follow your wallpaper (pywal).
 
 ## Install (Void Linux + niri)
 
@@ -37,6 +37,7 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
    - `Mod+Period` — emoji
    - `Mod+Comma` — settings
    - `Mod+Shift+R` — screen recording
+   - `Mod+F1` — key bindings list
 
    ```kdl
    spawn-at-startup "awww-daemon"
@@ -50,6 +51,7 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
        Mod+Period  { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "emoji" "toggle"; }
        Mod+Comma   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "settings" "toggle"; }
        Mod+Shift+R { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "record" "toggle"; }
+       Mod+F1      { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "keys" "toggle"; }
    }
    ```
 
@@ -57,6 +59,17 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
 
 4. Emoji need an emoji font (`noto-fonts-emoji`).
 5. Log in again (or reboot) so DBus and PipeWire start.
+
+## What is new
+
+- Keys list: `Mod+F1` opens a searchable list of all niri key bindings.
+  It reads the niri config and its included files each time you open it.
+  The list is also in the Quick page (`Tugmalar`).
+- Keys list has Uzbek, Russian and English text.
+- Translation: `Tugmalar` and `Tugma yoki amal qidirish...` added to `Tr.qml`.
+- Splash animation: fixed transparency of the expanding card.
+- `shell.qml`: fixed a duplicate QML id in the power menu (`keys` -> `powerKeys`).
+- `install.sh`: adds the `Mod+F1` binding.
 
 ## Wallpapers
 
@@ -82,6 +95,7 @@ When you pick an image, the shell applies it and updates pywal colors.
 ## Pages
 
 - System — CPU, memory, disk and per-app volume
+- Keys — searchable list of niri key bindings
 
 ## Design
 

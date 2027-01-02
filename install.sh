@@ -144,6 +144,7 @@ Mod+P wallpaper toggle
 Mod+Period emoji toggle
 Mod+Comma settings toggle
 Mod+Shift+R record toggle
+Mod+F1 keys toggle
 LIST
     echo "}" >> "$tmp"
 

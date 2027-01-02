@@ -80,7 +80,9 @@ Item {
         x: s.mix(s.sx, s.endX + s.endW / 2) - width / 2
         y: s.mix(s.sy, s.endY + s.endH / 2) - height / 2
         radius: Math.min(s.mix(s.sr, s.cardRadius), width / 2, height / 2)
-        color: Qt.tint(s.srcColor, Qt.alpha(s.cardColor, s.clamp(s.p * 2.5, 0, 1)))
+        // Qt.tint shaffoflikni yo'qotadi, shuning uchun alpha alohida beriladi
+        readonly property real t: s.clamp(s.p * 2.5, 0, 1)
+        color: Qt.alpha(Qt.tint(s.srcColor, Qt.alpha(s.cardColor, t)), 1 - (1 - s.cardColor.a) * t)
         opacity: s.clamp(s.p * 3, 0, 1)
         clip: true
         Item {

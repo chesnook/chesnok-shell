@@ -118,6 +118,8 @@ Singleton {
         "Pauzadagi pleyer ko'rinib turishi": ["Показывать плеер на паузе", "Keep paused player visible"],
         "Ko'rinish va tarix": ["Оформление и история", "Appearance and history"],
         "Launcher tarixini tozalash": ["Сбросить историю", "Reset app history"],
+        "Tugmalar": ["Клавиши", "Keys"],
+        "Tugma yoki amal qidirish...": ["Поиск клавиш...", "Search keys..."],
         "Emoji": ["Эмодзи", "Emoji"],
         "Emoji qidirish...": ["Поиск эмодзи...", "Search emoji..."],
         "Hech narsa topilmadi": ["Ничего не найдено", "Nothing found"],

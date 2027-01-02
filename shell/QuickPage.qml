@@ -186,6 +186,7 @@ ColumnLayout {
         Shortcut { icon: "\udb81\ude1a"; title: Tr.t("Tizim"); onClicked: q.app.page = "sys" }
         Shortcut { icon: "\udb83\ude09"; title: Tr.t("Fon rasmi"); onClicked: q.open("wallpapers") }
         Shortcut { icon: "\udb80\uddf2"; title: Tr.t("Emoji"); onClicked: q.open("emoji") }
+        Shortcut { icon: "\uf11c"; title: Tr.t("Tugmalar"); onClicked: q.open("keys") }
     }
 
     ColumnLayout {

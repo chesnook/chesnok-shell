@@ -33,6 +33,7 @@ ShellRoot {
         themes = false
         clip.open = false
         emoji.open = false
+        keys.open = false
         wallpapers.open = false
         settings.open = false
     }
@@ -154,6 +155,7 @@ ShellRoot {
     readonly property var rec: recorder
     Battery {}
     Emoji { id: emoji }
+    KeyList { id: keys }
     SettingsPanel { id: settings; originX: root.quickX; barH: root.barH
         onOpenChanged: if (open) { root.page = ""; root.launcher = false; root.themes = false }
         onThemesRequested: root.themes = true
@@ -781,6 +783,7 @@ ShellRoot {
                     else if (what === "settings") settings.open = true
                     else if (what === "wallpapers") wallpapers.open = true
                     else if (what === "emoji") emoji.open = true
+                    else if (what === "keys") keys.open = true
                 }
             }
 
@@ -1332,7 +1335,7 @@ ShellRoot {
             function onPowerChanged() {
                 if (!root.power) { closing.restart(); return }
                 closing.stop()
-                keys.forceActiveFocus()
+                powerKeys.forceActiveFocus()
             }
         }
 
@@ -1345,7 +1348,7 @@ ShellRoot {
         MouseArea { anchors.fill: parent; onClicked: root.power = false }
 
         Item {
-            id: keys
+            id: powerKeys
             focus: true
             Keys.onEscapePressed: root.power = false
             Keys.onLeftPressed: root.powerMove(-1)
