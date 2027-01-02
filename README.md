@@ -7,7 +7,7 @@ clipboard, screensaver, lock screen, wallpaper picker, key bindings list,
 system tray and quick settings. Themes follow your wallpaper (pywal).
 
 <p align="center">
-  <img src="screenshots/2027.gif" alt="chesnok-shell 2027" width="720">
+  <img src="screenshots/chesnok.gif" alt="chesnok-shell" width="720">
 </p>
 
 ## Screenshots
