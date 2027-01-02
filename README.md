@@ -17,9 +17,10 @@ cd chesnok-shell
 This installs packages and fonts, copies the shell, copies all bundled
 wallpapers to `~/Pictures/wallpapers/`, and adds key bindings.
 If a key is already used, it adds Alt, Shift, or Ctrl. It also comments old
-`liquidbar` spawn/bind lines, old `Mod+P` binds and the `power-off-monitors`
-(`Mod+Shift+P`) bind, so `Mod+P` opens the wallpaper picker and the screen
-does not turn off.
+`liquidbar` spawn/bind lines, old `Mod+P` binds, old `Mod+Space` binds and the
+`power-off-monitors` (`Mod+Shift+P`) bind, so `Mod+P` opens the wallpaper
+picker, `Mod+Space` opens the app launcher, `Mod+Shift+P` opens the theme
+picker and the screen does not turn off.
 
 ## Manual install
 
@@ -33,6 +34,8 @@ does not turn off.
 
 3. Add key bindings (optional):
 
+   - `Mod+Space` — app launcher
+   - `Mod+Shift+P` — theme picker
    - `Mod+Shift+E` — power menu
    - `Mod+Shift+L` — lock screen
    - `Mod+Alt+V` — clipboard history
@@ -47,6 +50,8 @@ does not turn off.
    spawn-at-startup "sh" "-c" "wl-paste --watch cliphist store"
 
    binds {
+       Mod+Space   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "launcher" "toggle"; }
+       Mod+Shift+P { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "theme" "toggle"; }
        Mod+Shift+E { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "power" "toggle"; }
        Mod+Shift+L { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "lock" "lock"; }
        Mod+Alt+V   { spawn "qs" "-c" "chesnok-shell" "ipc" "call" "clipboard" "toggle"; }
@@ -74,6 +79,10 @@ does not turn off.
 - Splash animation: fixed transparency of the expanding card.
 - `shell.qml`: fixed a duplicate QML id in the power menu (`keys` -> `powerKeys`).
 - `install.sh`: adds the `Mod+F1` binding.
+- App launcher: `Mod+Space` (`qs -c chesnok-shell ipc call launcher toggle`).
+- Theme picker: `Mod+Shift+P` (`qs -c chesnok-shell ipc call theme toggle`).
+  `install.sh` comments old `Mod+Space` and `Mod+Shift+P` binds (including
+  `power-off-monitors`).
 
 ## Wallpapers
 

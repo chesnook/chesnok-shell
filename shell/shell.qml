@@ -147,6 +147,14 @@ ShellRoot {
         target: "power"
         function toggle(): void { root.power = !root.power }
     }
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { root.launcher = !root.launcher }
+    }
+    IpcHandler {
+        target: "theme"
+        function toggle(): void { root.themes = !root.themes }
+    }
 
     Lock { id: lockScreen }
     Clip { id: clip }
