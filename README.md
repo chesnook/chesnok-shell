@@ -16,7 +16,10 @@ cd chesnok-shell
 
 This installs packages and fonts, copies the shell, copies all bundled
 wallpapers to `~/Pictures/wallpapers/`, and adds key bindings.
-If a key is already used, it adds Alt, Shift, or Ctrl.
+If a key is already used, it adds Alt, Shift, or Ctrl. It also comments old
+`liquidbar` spawn/bind lines, old `Mod+P` binds and the `power-off-monitors`
+(`Mod+Shift+P`) bind, so `Mod+P` opens the wallpaper picker and the screen
+does not turn off.
 
 ## Manual install
 
@@ -55,7 +58,8 @@ If a key is already used, it adds Alt, Shift, or Ctrl.
    }
    ```
 
-   If a key is already bound, remove the old bind.
+   If a key is already bound, remove the old bind. Also comment out
+   `Mod+Shift+P { power-off-monitors; }` if you do not want it.
 
 4. Emoji need an emoji font (`noto-fonts-emoji`).
 5. Log in again (or reboot) so DBus and PipeWire start.

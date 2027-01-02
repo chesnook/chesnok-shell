@@ -100,8 +100,28 @@ binds() {
         warn "$NIRI yo'q. niri ni bir marta ishga tushiring, keyin: ./install.sh --binds-only"
         return
     fi
-    local files=() k
+    local files=() k f line tmpf b
     mapfile -t files < <(config_files "$NIRI")
+    local backups=()
+    # eski liquidbar spawn/bindlari, power-off-monitors va eski Mod+P ni izohga olamiz
+    for f in "${files[@]}"; do
+        tmpf=$(mktemp)
+        while IFS= read -r line || [[ -n $line ]]; do
+            if [[ ! $line =~ ^[[:space:]]*// ]] \
+                && { grep -qE 'liquidbar|power-off-monitors' <<< "$line" \
+                    || grep -qE '^[[:space:]]*(Mod|Super)\+P([[:space:]]|\{)' <<< "$line"; }; then
+                line="// [chesnok-shell] $line"
+            fi
+            printf '%s\n' "$line"
+        done < "$f" > "$tmpf"
+        if ! cmp -s "$f" "$tmpf"; then
+            b="$f.bak-$(date +%s)"
+            cp "$f" "$b"
+            backups+=("$b:$f")
+            cat "$tmpf" > "$f"
+        fi
+        rm -f "$tmpf"
+    done
     declare -A used=()
     while IFS= read -r k; do used[$(norm "$k")]=1; done < <(used_keys "${files[@]}")
 
@@ -160,7 +180,9 @@ LIST
         warn "niri config xato berdi, o'zgarishlar qaytarildi"
         cat "$main_before" > "$NIRI"
         if [[ $had_ours ]]; then mv "$old" "$OURS"; else rm -f "$OURS"; fi
+        for f in "${backups[@]}"; do cp "${f%%:*}" "${f#*:}"; rm -f "${f%%:*}"; done
     fi
+    for f in "${backups[@]}"; do rm -f "${f%%:*}"; done
     rm -f "$old" "$main_before"
 }
 
