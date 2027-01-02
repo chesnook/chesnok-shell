@@ -103,13 +103,13 @@ binds() {
     local files=() k f line tmpf b
     mapfile -t files < <(config_files "$NIRI")
     local backups=()
-    # eski liquidbar spawn/bindlari, power-off-monitors, eski Mod+P, Mod+Space va Mod+Shift+P ni izohga olamiz
+    # eski liquidbar/swaylock spawn/bindlari, power-off-monitors, eski Mod+P, Mod+Space, Mod+Shift+P va Mod+Alt+L ni izohga olamiz
     for f in "${files[@]}"; do
         tmpf=$(mktemp)
         while IFS= read -r line || [[ -n $line ]]; do
             if [[ ! $line =~ ^[[:space:]]*// ]] \
-                && { grep -qE 'liquidbar|power-off-monitors' <<< "$line" \
-                    || grep -qE '^[[:space:]]*(Mod|Super)\+(P|Space|Shift\+P)([[:space:]]|\{)' <<< "$line"; }; then
+                && { grep -qE 'liquidbar|swaylock|power-off-monitors' <<< "$line" \
+                    || grep -qE '^[[:space:]]*(Mod|Super)\+(P|Space|Shift\+P|Alt\+L)([[:space:]]|\{)' <<< "$line"; }; then
                 line="// [chesnok-shell] $line"
             fi
             printf '%s\n' "$line"
@@ -160,7 +160,7 @@ binds() {
 Mod+Space launcher toggle
 Mod+Shift+P theme toggle
 Mod+Shift+E power toggle
-Mod+Shift+L lock lock
+Mod+Alt+L lock lock
 Mod+Alt+V clipboard toggle
 Mod+P wallpaper toggle
 Mod+Period emoji toggle
