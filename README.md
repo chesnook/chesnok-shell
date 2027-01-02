@@ -8,17 +8,26 @@ system tray and quick settings. Themes follow your wallpaper (pywal).
 
 ## Screenshots
 
-| App launcher | Theme picker |
-| --- | --- |
-| ![App launcher](screenshots/01-launcher.png) | ![Theme picker](screenshots/02-theme-picker.png) |
-
-| System | Network |
-| --- | --- |
-| ![System](screenshots/03-system.png) | ![Network](screenshots/04-network.png) |
-
-| Quick settings | Desktop |
-| --- | --- |
-| ![Quick settings](screenshots/05-quick-settings.png) | ![Desktop](screenshots/06-desktop.png) |
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><a href="screenshots/01-app-launcher.webp"><img src="screenshots/01-app-launcher.webp" width="440" alt="App launcher"></a><br><b>App launcher</b></td>
+    <td align="center"><a href="screenshots/02-theme-picker.webp"><img src="screenshots/02-theme-picker.webp" width="440" alt="Theme picker"></a><br><b>Theme picker</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/03-wallpaper-picker.webp"><img src="screenshots/03-wallpaper-picker.webp" width="440" alt="Wallpaper picker"></a><br><b>Wallpaper picker</b></td>
+    <td align="center"><a href="screenshots/04-system.webp"><img src="screenshots/04-system.webp" width="440" alt="System"></a><br><b>System</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/05-network.webp"><img src="screenshots/05-network.webp" width="440" alt="Network"></a><br><b>Network</b></td>
+    <td align="center"><a href="screenshots/06-quick-settings.webp"><img src="screenshots/06-quick-settings.webp" width="440" alt="Quick settings"></a><br><b>Quick settings</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/07-power-menu.webp"><img src="screenshots/07-power-menu.webp" width="440" alt="Power menu"></a><br><b>Power menu</b></td>
+    <td align="center"><a href="screenshots/08-desktop.webp"><img src="screenshots/08-desktop.webp" width="440" alt="Desktop"></a><br><b>Desktop</b></td>
+  </tr>
+</table>
+</div>
 
 ## Install (Void Linux + niri)
 
