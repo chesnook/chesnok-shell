@@ -6,6 +6,20 @@ Material 3 bar with dynamic island, media player, calendar, notifications,
 clipboard, screensaver, lock screen, wallpaper picker, key bindings list,
 system tray and quick settings. Themes follow your wallpaper (pywal).
 
+## Screenshots
+
+| App launcher | Theme picker |
+| --- | --- |
+| ![App launcher](screenshots/01-launcher.png) | ![Theme picker](screenshots/02-theme-picker.png) |
+
+| System | Network |
+| --- | --- |
+| ![System](screenshots/03-system.png) | ![Network](screenshots/04-network.png) |
+
+| Quick settings | Desktop |
+| --- | --- |
+| ![Quick settings](screenshots/05-quick-settings.png) | ![Desktop](screenshots/06-desktop.png) |
+
 ## Install (Void Linux + niri)
 
 ```sh
